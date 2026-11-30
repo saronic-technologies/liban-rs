@@ -240,10 +240,12 @@ impl FormattedTime {
     pub fn unix_time_seconds(&self) -> Option<i64> {
         // using our own impl since this is the only time conversion: not
         // worth adding a new dependency, and std does not have anything suitable.
-        let year = self.year as i64 - (self.month <= 2) as i64;
+        // ANPP months are 0-11
+        let month = self.month as i64 + 1;
+        let year = self.year as i64 - (month <= 2) as i64;
         let era = (if year >= 0 { year } else { year - 399 }) / 400;
         let yoe = year - era * 400;
-        let dom = (153 * (self.month as i64 + if self.month > 2 { -3 } else { 9 }) + 2) / 5 + self.month_day as i64 - 1;
+        let dom = (153 * (month + if month > 2 { -3 } else { 9 }) + 2) / 5 + self.month_day as i64 - 1;
         let doe = yoe * 365 + yoe / 4 - yoe / 100 + dom;
         let day = era * 146097 + doe - 719468;
 
